@@ -1,4 +1,6 @@
 const REQUIRED=[1,2,3,4,5,6,8,9,10,12,14,17,18,20];
+const REMOVED=[1,2,3,4,8,11];
+const MINISTRIES=["Acolhimento","Apoio Operacional","Comunicação","Decoração","Intercessão","IBC Kids","Projeto Viver","Chá com Elas"];
 module.exports=async function(req,res){
 res.setHeader('Cache-Control','no-store');
 if(req.method!=='POST'){res.setHeader('Allow','POST');return res.status(405).json({ok:false});}
@@ -6,7 +8,13 @@ const origin=req.headers.origin;
 if(origin){try{if(new URL(origin).host!==req.headers.host)return res.status(403).json({ok:false});}catch{return res.status(403).json({ok:false});}}
 if(!String(req.headers['content-type']||'').startsWith('application/json'))return res.status(415).json({ok:false});
 let d;try{d=typeof req.body==='string'?JSON.parse(req.body):req.body;}catch{return res.status(400).json({ok:false});}
-if(!d||d.consent!==true||!Array.isArray(d.answers)||d.answers.length!==20||!d.answers.every(v=>typeof v==='string'&&v.length<=1500)||typeof d.id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(d.id)||REQUIRED.some(n=>!d.answers[n-1].trim())||(d.answers[5]==='Sim'&&!d.answers[6].trim())||d.website)return res.status(400).json({ok:false,error:'invalid'});
+if(!d||d.consent!==true||!Array.isArray(d.answers)||d.answers.length!==20||!d.answers.every(v=>typeof v==='string'&&v.length<=1500)||typeof d.id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(d.id)||REQUIRED.filter(n=>d.version!==2||!REMOVED.includes(n)).some(n=>!d.answers[n-1].trim())||(d.answers[5]==='Sim'&&!d.answers[6].trim())||d.website)return res.status(400).json({ok:false,error:'invalid'});
+if(d.version===2){
+const selected=d.answers[9].split(', ').map(v=>v.trim());if(!selected.length||selected.some(v=>!MINISTRIES.includes(v)))return res.status(400).json({ok:false,error:'invalid'});
+// Keep the existing spreadsheet column order and Apps Script required-field contract.
+for(const n of REMOVED)d.answers[n-1]='Não coletado';
+if(d.answers[5]!=='Sim')d.answers[6]='';
+}
 const url=process.env.GOOGLE_SCRIPT_URL,secret=process.env.INTEGRATION_SECRET;
 if(!url||!secret)return res.status(503).json({ok:false,error:'unavailable'});
 try{
