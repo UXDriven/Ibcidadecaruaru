@@ -1,7 +1,7 @@
 const REQUIRED=[1,2,3,4,5,6,8,9,10,12,14,17,18,20];
 const REMOVED_V2=[1,2,3,4,8,11];
 const REMOVED_V3=[2,3,4,8,11];
-const MINISTRIES=["Acolhimento","Apoio Operacional","Comunicação","Decoração","Intercessão","IBC Kids","Projeto Viver","Chá com Elas"];
+const MINISTRIES=["Acolhimento","Apoio Operacional","Comunicação","Decoração","Intercessão","IBC Kids","Projeto Viver","Chá com Elas","Seja Homem"];
 module.exports=async function(req,res){
 res.setHeader('Cache-Control','no-store');
 if(req.method!=='POST'){res.setHeader('Allow','POST');return res.status(405).json({ok:false});}
